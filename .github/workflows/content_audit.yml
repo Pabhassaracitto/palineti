@@ -12,8 +12,9 @@ name: Content audit
 #   3. ARB coverage        - no missing/extra keys, no placeholder errors.
 #
 # The --max-untraced / --max-neverlisted thresholds are ceilings, not targets.
-# They sit just above today's measured value so that a regression fails the
-# build while ordinary content work (which lowers the numbers) does not.
+# They sit at today's measured value so that a regression fails the build
+# while ordinary content work (which lowers the numbers) does not.
+# Ratchet history: 203/162 (before IN4-66 measurement fixes) -> 150/117.
 
 on:
   push:
@@ -24,11 +25,11 @@ on:
       max_untraced:
         description: 'Fail above this many untraceable exercise words'
         type: string
-        default: '203'
+        default: '150'
       max_neverlisted:
         description: 'Fail above this many words that appear in no word list'
         type: string
-        default: '162'
+        default: '117'
 
 jobs:
   audit:
@@ -53,8 +54,8 @@ jobs:
       - name: Vocabulary coverage gate
         run: |
           python3 tools/audit_vocab_coverage.py \
-            --max-untraced "${{ inputs.max_untraced || '203' }}" \
-            --max-neverlisted "${{ inputs.max_neverlisted || '162' }}"
+            --max-untraced "${{ inputs.max_untraced || '150' }}" \
+            --max-neverlisted "${{ inputs.max_neverlisted || '117' }}"
 
       - name: ARB coverage (UI strings)
         run: python3 tools/audit_locales.py
