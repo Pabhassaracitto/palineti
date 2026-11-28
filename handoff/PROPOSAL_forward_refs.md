@@ -32,3 +32,22 @@ Vị trí dưới đây lấy từ `tools/corpus.json` (phase id và segment).
   `python3 tools/_extract_corpus.py && python3 tools/audit_vocab_coverage.py --max-untraced <mới> --max-neverlisted <mới>`
   và hạ ngưỡng CI tương ứng (ratchet). Lưu ý: chuyển/bỏ câu sẽ đổi số khóa sidecar, nên phải chạy
   `python3 tools/generate_locale_sidecars.py` và dịch lại phần thay đổi.
+
+## Kết quả áp dụng (đã thực hiện theo khuyến nghị đã kiểm chứng)
+
+Nguyên tắc áp dụng: chỉ chuyển/sửa câu khi **mọi từ trong câu** đều được dạy ở bài đích theo luật cộng dồn của audit (từ vựng + bảng giải thích + FAB của các bài đến bài đích). Các đề xuất không đạt điều kiện này được giữ nguyên và chuyển thành câu hỏi cho tác giả.
+
+| # | Hành động | Kết quả audit |
+|---|---|---|
+| 2 | Chuyển `Idaṃ te kataṃ.` từ L14 phase 7 sang cuối L15 phase 2 | `idaṃ` hết báo |
+| 7 | `puriso` → `naro` (L15 phase 2, câu 5 đổi thành "Người này tên gì?") | `puriso` hết báo (`nara` dạy ở L1) |
+| 8 | Chuyển `Asmiṃ loke … sukhena vasanti.` từ L15 phase 3 sang cuối L25 phase 5 (Karaṇa) | `sukhena` hết báo |
+| 1 | `Guṇavantehi bahuṃ puññaṃ kattabbaṃ` → **giữ ở L14** | Đề xuất sai: `bahuṃ` không có trong vocab/giải thích của bài 20 (chuyển đi chỉ đẩy báo động sang L20) |
+| 4 | `Sabbā itthiyo …` → **giữ ở L14** | Đề xuất sai: `itthī`/`itthiyo` không có trong vocab bài nào (thiếu nội dung) |
+| 6 | `Narā vajjena …` → **giữ ở L14** | Đề xuất sai: `vajja`/`vajjena` không có trong vocab bài nào (chuyển sang L23 chỉ đẩy báo động sang L23) |
+| 3 | `Sākhā tena chinnā.` → giữ | Cần tác giả quyết định (thiếu nội dung) |
+| 5 | `… sattesu mettaṃ karomi` → giữ | Cần tác giả quyết định: `mettā` không có trong bài nào |
+
+Số liệu: untraced 150 → **147**; neverListed 117 → **117**. Ngưỡng CI `content_audit.yml` hạ từ 150 xuống 147 (neverListed giữ 117).
+
+Điều cần tác giả quyết định: (a) thêm vocab `itthī`, `bahu`, `vajja`, `mettā` (`_v`) hoặc thay câu; (b) thay hoặc bỏ `Sākhā tena chinnā.`; (c) `Guṇavantehi…` nên chuyển sau khi có `bahu`, hoặc thay bằng câu khác.

@@ -1048,11 +1048,6 @@ LessonPhase _buildDay2MindGame() {
           isVietnamese: false),
       // 21-35 rút gọn trọng điểm
       MixedSegment(
-          text: '21. Cái này đã được làm bởi bạn.',
-          isVietnamese: true,
-          answer: 'Idaṃ te kataṃ.'),
-      MixedSegment(text: 'Idaṃ te kataṃ.\n\n', isVietnamese: false),
-      MixedSegment(
           text: '22. Cành cây đã bị cắt bởi hắn.',
           isVietnamese: true,
           answer: 'Sākhā tena chinnā.'),

@@ -689,10 +689,10 @@ LessonPhase _buildDay2Phase1() {
           answer: 'Idaṃ mayhaṃ hotu.'),
       MixedSegment(text: 'Idaṃ mayhaṃ hotu.\n\n', isVietnamese: false),
       MixedSegment(
-          text: '5. Người đàn ông này tên gì?',
+          text: '5. Người này tên gì?',
           isVietnamese: true,
-          answer: 'Ko nāma ayaṃ puriso?'),
-      MixedSegment(text: 'Ko nāma ayaṃ puriso?\n\n', isVietnamese: false),
+          answer: 'Ko nāma ayaṃ naro?'),
+      MixedSegment(text: 'Ko nāma ayaṃ naro?\n\n', isVietnamese: false),
       MixedSegment(
           text: '6. Người này là mợ / dì của tôi.',
           isVietnamese: true,
@@ -755,6 +755,11 @@ LessonPhase _buildDay2Phase1() {
       MixedSegment(
           text: 'Tvaṃ etasmiṃ pabbate vasa, ahaṃ imasmiṃ pabbate vasissāmi.\n\n',
           isVietnamese: false),
+      MixedSegment(
+          text: 'Cái này đã được làm bởi bạn.',
+          isVietnamese: true,
+          answer: 'Idaṃ te kataṃ.'),
+      MixedSegment(text: 'Idaṃ te kataṃ.\n\n', isVietnamese: false),
     ],
   );
 }
@@ -773,13 +778,6 @@ LessonPhase _buildDay2Phase2() {
           answer: 'Namo tassa Bhagavato, arahato sammāsambuddhassa.'),
       MixedSegment(
           text: 'Namo tassa Bhagavato, arahato sammāsambuddhassa.\n\n',
-          isVietnamese: false),
-      MixedSegment(
-          text: '17. Ở đời này và đời sau, người có đức sống an lạc.',
-          isVietnamese: true,
-          answer: 'Asmiṃ loke ca paramhi ca guṇavantā sukhena vasanti.'),
-      MixedSegment(
-          text: 'Asmiṃ loke ca paramhi ca guṇavantā sukhena vasanti.\n\n',
           isVietnamese: false),
       MixedSegment(
           text: '18. Ở con đường tên … kia, trong nhà kia, vị y sĩ trẻ này sống.',

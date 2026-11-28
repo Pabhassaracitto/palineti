@@ -772,6 +772,13 @@ LessonDay getLesson25Day2() {
             answer: 'Sīsena',
           ),
           MixedSegment(text: ' bhāraṃ vahati.\n'),
+          MixedSegment(
+            text: 'Ở đời này và đời sau, người có đức sống an lạc.',
+            isVietnamese: true,
+            answer: 'Asmiṃ loke ca paramhi ca guṇavantā sukhena vasanti.'),
+          MixedSegment(
+            text: 'Asmiṃ loke ca paramhi ca guṇavantā sukhena vasanti.\n\n',
+            isVietnamese: false),
         ],
       ),
 
