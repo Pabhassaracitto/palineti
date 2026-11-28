@@ -54,6 +54,11 @@ FUNCTION_WORDS = {
     "hoti", "honti", "atthi", "santi", "ahosi", "ahu", "siyā", "bhavati",
     "sabba", "sabbe", "sabbā", "sabbāni", "sabbesaṃ", "sāmaṃ", "nāma",
     "sādhu", "handa", "bho", "āma", "mā", "alaṃ", "appeva", "nūna",
+    # L14/L15 review (IN4-66).  Each is grammar, not lexis:
+    "tatth",   # elision of "tattha" ("there"), already listed above in full form
+    "tathā", "yathā",  # correlative pair, like tatra / yatra above
+    "nanu",    # interrogative particle ("isn't it?")
+    "tesānaṃ", # long genitive plural of the demonstrative "tesaṃ"
 }
 
 FINAL_VOWELS = ("a", "ā", "i", "ī", "u", "ū")
@@ -76,6 +81,8 @@ ENDINGS = sorted({
     "su", "hi", "bhi", "ti", "si", "tha", "mi", "ma", "nti", "a",
     # Aorist 1sg without augment (passiṃ, vasiṃ, supiṃ).
     "iṃ",
+    # Optative 2sg (suṇeyyāsi, lesson 12 "Khả năng cách").
+    "eyyāsi",
 }, key=len, reverse=True)
 
 
@@ -146,6 +153,8 @@ SUFFIX_MENTIONS = {
     "hi", "bhi", "ni", "yo", "āni", "āyo", "īhi", "īsu", "ūhi", "ūsu",
     "cc", "dc", "sdc", "cdc", "xxc", "stc", "dsc", "hc", "pāḷi", "pali",
     "sg", "pl", "nom", "acc", "ins", "dat", "abl", "gen", "loc", "voc",
+    # Suffix names offered as quiz options (lesson 15 quiz q05): -tara, -īya.
+    "tara", "īya",
 }
 ENGLISH_STOP = set("""
 a an the and or but if then than that this these those there here
@@ -174,6 +183,7 @@ present past future aorist imperfect optative imperative
 with by from of to in on at for and into out up down
 who what which where when why how not no yes
 nara buddha dhamma pali english vietnamese
+answer adjective
 """.split())
 
 VIETNAMESE_NOISE = {
@@ -224,6 +234,25 @@ def expand_root(root: str) -> set[str]:
     for v in FINAL_VOWELS:                       # nominal stems
         if root.endswith(v) and len(root) > 2:
             forms.add(root[:-1])
+    # Present participle / -vantu possessive oblique stem: arahanta -> arahat-,
+    # bhagavantu -> bhagavat- (lesson 14 participles, lesson 15 -vantu).
+    if root.endswith(("anta", "antu")) and len(root) > 6:
+        forms.add(root[:-4] + "at")
+    # Gerundive -tabba of a taught verb: bujjhati -> bujjhitabba (lesson 14).
+    if base and len(base) >= 3:
+        forms.add(base + "tabba")
+        forms.add(base + "itabba")
+        # Past participle -ita (lesson 14 phase 3: likhita, pūjita, bujjhita)
+        # and the 1sg / 3pl aorist (lesson 7: nisīdiṃ, passiṃ, supiṃ).  The
+        # bare aorist stem -i is deliberately NOT added: it would match every
+        # vowel ending on the stem (bhuñjo, passo) as a false trace.
+        forms.add(base + "ita")
+        forms.add(base + "iṃ")
+        forms.add(base + "iṃsu")
+    # Participle with its -nt- dropped, as the lesson 14 table does for the
+    # nominative/accusative singular: pacanta -> pacaṃ (aviheṭhayaṃ).
+    if root.endswith("anta") and len(root) > 6:
+        forms.add(root[:-4])
     return forms
 
 
@@ -310,13 +339,48 @@ def root_of(tok: str, roots: set[str], _depth: int = 0) -> str | None:
     return None
 
 
+TL_RE = re.compile(r"\btl:\s*([A-Za-zāīūṃṅñṇṭḍḷṛśṣḥĀĪŪṂṄÑṆṬḌḶṚŚṢḤ]+)")
+
+
+# Irregular forms of a taught verb that no slash/tl annotation can express.
+# hontu: 3pl imperative of hoti, spelled with -nt- (lesson 15 "hontu").
+# pātabba: gerundive of pivati (lesson 6); the stem is pā-, not piva-.
+IRREGULAR_FORMS = {
+    "hotu": {"hontu"},
+    "pivati": {"pātabba", "pātabbaṃ"},
+    # gerundive of nahāyati (taught lesson 6); the stem shortens to nahā-.
+    "nahāyati": {"nahātabba", "nahātabbaṃ"},
+}
+
+
+def vocab_forms(v: dict) -> set[str]:
+    """Surface forms a vocabulary entry explicitly teaches.
+
+    * the root itself;
+    * every spelling/inflection listed after a slash in wordEn
+      ("kattabba / kātabba", "pacanta / pacamāna");
+    * an irregular future stem announced in the gloss ("tl: gamissati").
+    """
+    out = set(tokens(v["root"]))
+    # Drop parenthesised morpheme breakdowns such as "Vāyamati (ā+vi+yama)":
+    # they name the components of a compound, not a form the learner is taught.
+    # Other parentheses (e.g. "karoti (kara)") name a stem and are kept.
+    for part in re.sub(r"\([^)]*\+[^)]*\)", "", v.get("wordEn", "")).split("/"):
+        out.update(tokens(part))
+    for m in TL_RE.finditer(v.get("wordVi", "")):
+        out.update(tokens(m.group(1)))
+    for root in list(out):
+        out.update(IRREGULAR_FORMS.get(root, ()))
+    return {t for t in out if len(t) > 1}
+
+
 def analyse() -> list[dict]:
     lessons = sorted(CORPUS, key=lambda c: c["lesson"])
     per_lesson: list[dict] = []
 
     for les in lessons:
         n = les["lesson"]
-        roots = {t for v in les["vocab"] for t in tokens(v["root"])}
+        roots = {t for v in les["vocab"] for t in vocab_forms(v)}
         teaching: set[str] = set()
         exercise: defaultdict[str, set[str]] = defaultdict(set)
         fab: set[str] = set()
